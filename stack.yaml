@@ -1,0 +1,24 @@
+services:
+  hermes-dashboard-proxy:
+    image: nginx:1.29-alpine
+    container_name: hermes-dashboard-proxy
+    restart: unless-stopped
+    networks:
+      - frontend
+    volumes:
+      - /data/compose/http-hermes/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: frontend
+      traefik.http.routers.hermes-dashboard-https.entrypoints: websecure
+      traefik.http.routers.hermes-dashboard-https.rule: Host(`hermes.svc.dlplab.tech`)
+      traefik.http.routers.hermes-dashboard-https.service: hermes-dashboard-svc
+      traefik.http.routers.hermes-dashboard-https.tls: "true"
+      traefik.http.routers.hermes-dashboard-https.tls.certresolver: route53
+      # Add your Authentik middleware here once you confirm its Traefik middleware name, for example:
+      # traefik.http.routers.hermes-dashboard-https.middlewares: authentik@docker
+      traefik.http.services.hermes-dashboard-svc.loadbalancer.server.port: "80"
+
+networks:
+  frontend:
+    external: true
